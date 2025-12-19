@@ -1,0 +1,71 @@
+import { useWalletStore } from "@/store/WalletStore"
+import { LogoutOutlined } from "@ant-design/icons"
+import { Avatar, Button, Tabs } from "antd"
+import type { TabsProps } from "antd"
+
+const Walletdashboard = () => {
+  const { lockWallet } = useWalletStore()
+
+  const tabItems: TabsProps["items"] = [
+    {
+      key: "overview",
+      label: "总览",
+      children: <div>1</div>
+    },
+    {
+      key: "accounts",
+      label: "账户",
+      children: <div>1</div>
+    },
+    {
+      key: "networks",
+      label: "网络",
+      children: <div>1</div>
+    },
+    {
+      key: "tokens",
+      label: "代币",
+      children: <div>1</div>
+    },
+    {
+      key: "send",
+      label: "转账",
+      children: <div>1</div>
+    }
+  ]
+  const onChange = (key: string) => {
+    console.log(key)
+  }
+  return (
+    <div className="p-2">
+      {/* 头部 */}
+      <div className="grid grid-flow-col grid-rows-2 items-center h-[46px]">
+        <Avatar
+          className="row-span-2"
+          style={{ backgroundColor: "#00a2ae", verticalAlign: "middle" }}
+          size="large">
+          NewWallet
+        </Avatar>
+        <p className="font-serif text-lg font-semibold col-span-4">NewWallet</p>
+        <p className="col-span-4">account name</p>
+        <Button
+          className="ml-40 mt-[24px]"
+          type="text"
+          onClick={lockWallet}
+          icon={<LogoutOutlined width={100} />}
+        />
+      </div>
+      <div className="mt-4">
+        <Tabs
+          tabBarGutter={40}
+          centered
+          size="middle"
+          defaultActiveKey="create"
+          items={tabItems}
+          onChange={onChange}
+        />
+      </div>
+    </div>
+  )
+}
+export default Walletdashboard

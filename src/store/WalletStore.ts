@@ -1,7 +1,7 @@
 import { type WalletAccount, type WalletState } from "@/types/wallet"
 import * as bip39 from "bip39"
 import { AES, enc, SHA256 } from "crypto-js"
-import { ethers } from "ethers"
+import { HDNodeWallet, Mnemonic, Wallet } from "ethers"
 import { create } from "zustand"
 import { persist } from "zustand/middleware"
 
@@ -15,6 +15,8 @@ interface WalletStore extends WalletState {
     password: string,
     name?: string
   ) => Promise<WalletAccount>
+  unlockWallet: (password: string) => boolean
+  lockWallet: () => void
 }
 const initialState: WalletState = {
   isLocked: true,
@@ -45,7 +47,7 @@ export const useWalletStore = create<WalletStore>()(
         const seed = new Uint8Array(seedBuffer)
         console.log("seed", seed)
         // 生成钱包
-        const hdNode = ethers.HDNodeWallet.fromSeed(seed)
+        const hdNode = HDNodeWallet.fromSeed(seed)
         console.log("hdNode", hdNode)
         // 生成账户
         const wallet = hdNode.derivePath("m/44'/60'/0'/0/0")
@@ -90,7 +92,7 @@ export const useWalletStore = create<WalletStore>()(
         }
         const seedBuffer = await bip39.mnemonicToSeed(mnemonic)
         const seed = new Uint8Array(seedBuffer)
-        const hdNode = ethers.HDNodeWallet.fromSeed(seed)
+        const hdNode = HDNodeWallet.fromSeed(seed)
         const wallet = hdNode.derivePath("m/44'/60'/0'/0/0")
         const account: WalletAccount = {
           address: wallet.address,
@@ -122,7 +124,7 @@ export const useWalletStore = create<WalletStore>()(
         name = "Imported Account"
       ) => {
         try {
-          const wallet = new ethers.Wallet(privateKey)
+          const wallet = new Wallet(privateKey)
           const existingAccounts = get().accounts
 
           const account: WalletAccount = {
@@ -150,6 +152,18 @@ export const useWalletStore = create<WalletStore>()(
         } catch (error) {
           throw new Error("Invalid private key")
         }
+      },
+      unlockWallet: (password: string) => {
+        const state = get()
+        const hashedPassword = SHA256(password).toString()
+        if (state.password === hashedPassword) {
+          set({ isLocked: false })
+          return true
+        }
+        return false
+      },
+      lockWallet: () => {
+        set({ isLocked: true })
       }
     }),
     {
@@ -174,7 +188,8 @@ export const useWalletStore = create<WalletStore>()(
         // tokens: state.tokens,
         // currentNetwork: state.currentNetwork,
         currentAccount: state.currentAccount,
-        isConnected: state.isConnected
+        isConnected: state.isConnected,
+        isLocked: state.isLocked
       })
     }
   )

@@ -10,6 +10,7 @@
     "package": "plasmo package"
   },
   "dependencies": {
+    "@ant-design/icons": "^6.1.0",
     "@extend-chrome/storage": "^1.5.0",
     "@metamask/browser-passworder": "^6.0.0",
     "@tanstack/react-query": "^5.90.12",

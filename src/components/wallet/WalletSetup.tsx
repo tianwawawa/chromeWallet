@@ -1,7 +1,6 @@
 import { useWalletStore } from "@/store/WalletStore"
-import { Button, Form, Input, message, Tabs, Typography } from "antd"
-import type { FormProps, TabsProps } from "antd"
-import { useState } from "react"
+import { message, Tabs } from "antd"
+import type { TabsProps } from "antd"
 
 import CreateWalletForm from "./components/CreateWalletForm"
 import ImportForm from "./components/ImportForm"
@@ -48,7 +47,7 @@ export const WalletSetup = () => {
         <div className="max-w-md animate-fade-in">
           <div className="text-center mb-4">
             <h1 className="text-5xl font-bold bg-gradient-to-r from-purple-500 to-pink-500 bg-clip-text text-transparent">
-              CustomWallet
+              NewWallet
             </h1>
           </div>
           <Tabs
