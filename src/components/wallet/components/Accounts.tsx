@@ -3,10 +3,12 @@ import { KeyOutlined } from "@ant-design/icons"
 import { Button, Card, message, Typography } from "antd"
 import { useState } from "react"
 
+import ImportPrivateKeyModal from "./ImportPrivateKeyModal"
 import NewAccountModal from "./NewAccountModal"
 
 const Accounts = () => {
   const [newAccountVisible, setNewAccountVisible] = useState(false)
+  const [privateKeyModalVisible, setPrivateKeyModalVisible] = useState(false)
   const [messageApi, contextHolder] = message.useMessage()
   const {
     accounts,
@@ -14,7 +16,8 @@ const Accounts = () => {
     updateAccountName,
     createAccount,
     isValidPassword,
-    switchAccount
+    switchAccount,
+    importPrivateKey
   } = useWalletStore()
 
   const setEditableStr = (value: string) => {
@@ -24,16 +27,34 @@ const Accounts = () => {
   const handleAccountVisible = () => {
     setNewAccountVisible(!newAccountVisible)
   }
-  const handleCreateAccount = (values) => {
+  const handleCreateAccount = async (values) => {
     if (!isValidPassword(values.password)) {
       messageApi.error("密码错误")
       return
     }
     try {
-      createAccount(values.name)
+      await createAccount(values.name)
       handleAccountVisible()
     } catch (error) {
-      console.log("errorr", error)
+      messageApi.error("创建失败")
+    }
+  }
+
+  const handlePrivateKeyVisible = () => {
+    setPrivateKeyModalVisible(!privateKeyModalVisible)
+  }
+
+  const handleImportPrivateKey = async (values) => {
+    console.log("values", values)
+    if (!isValidPassword(values.password)) {
+      messageApi.error("密码错误")
+      return
+    }
+    try {
+      await importPrivateKey(values.privateKey, values.password, values.name)
+      handlePrivateKeyVisible()
+    } catch (error) {
+      messageApi.error("导入失败")
     }
   }
 
@@ -47,6 +68,7 @@ const Accounts = () => {
             +&nbsp;&nbsp;&nbsp;创建账户
           </Button>
           <Button
+            onClick={handlePrivateKeyVisible}
             className="w-[45%]"
             icon={<KeyOutlined className="-rotate-45 pb-1" />}>
             导入私钥
@@ -84,6 +106,11 @@ const Accounts = () => {
         visible={newAccountVisible}
         handleCreateAccount={handleCreateAccount}
         handleAccountVisible={handleAccountVisible}
+      />
+      <ImportPrivateKeyModal
+        visible={privateKeyModalVisible}
+        handlePrivateKeyVisible={handlePrivateKeyVisible}
+        handleImportPrivateKey={handleImportPrivateKey}
       />
     </div>
   )
