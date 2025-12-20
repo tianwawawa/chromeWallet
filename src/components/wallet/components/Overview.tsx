@@ -32,8 +32,8 @@ const Overview = () => {
       </Card>
       <Card className="mt-2">
         <div className="flex flex-row justify-between items-center">
-          <p>
-            钱包余额&nbsp;
+          <p className="space-x-2">
+            <span>钱包余额</span>
             {balanceVisible ? (
               <EyeTwoTone onClick={() => setBalanceVisible(false)} />
             ) : (

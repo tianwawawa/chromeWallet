@@ -3,10 +3,11 @@ import { LogoutOutlined } from "@ant-design/icons"
 import { Avatar, Button, Tabs } from "antd"
 import type { TabsProps } from "antd"
 
+import Accounts from "./components/Accounts"
 import Overview from "./components/Overview"
 
 const Walletdashboard = () => {
-  const { lockWallet } = useWalletStore()
+  const { lockWallet, currentAccount } = useWalletStore()
 
   const tabItems: TabsProps["items"] = [
     {
@@ -17,7 +18,7 @@ const Walletdashboard = () => {
     {
       key: "accounts",
       label: "账户",
-      children: <div>1</div>
+      children: <Accounts />
     },
     {
       key: "networks",
@@ -49,7 +50,7 @@ const Walletdashboard = () => {
           NewWallet
         </Avatar>
         <p className="font-serif text-lg font-semibold col-span-4">NewWallet</p>
-        <p className="col-span-4">account name</p>
+        <p className="col-span-4 text-gray-500">{currentAccount.name}</p>
         <Button
           className="ml-40 mt-[24px]"
           type="text"

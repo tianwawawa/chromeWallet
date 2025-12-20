@@ -23,6 +23,10 @@ interface WalletStore extends WalletState {
   lockWallet: () => void
   getProvider: () => JsonRpcProvider | null
   updateTokenBalance: (address: string, balance: string) => void
+  updateAccountName: (address: string, name: string) => void
+  createAccount: (name: string) => WalletAccount
+  isValidPassword: (password: string) => boolean
+  switchAccount: (address: string) => void
 }
 const initialState: WalletState = {
   isLocked: true,
@@ -188,6 +192,67 @@ export const useWalletStore = create<WalletStore>()(
             return params
           })
         }))
+      },
+      updateAccountName: (address: string, name: string) => {
+        set((state) => ({
+          accounts: state.accounts.map((acc) => {
+            if (acc.address === address) {
+              return { ...acc, name }
+            }
+            return acc
+          }),
+          currentAccount:
+            state.currentAccount.address === address
+              ? { ...state.currentAccount, name }
+              : state.currentAccount
+        }))
+      },
+      // 导入私钥时，钱包没有助记词，也无法基于助记词生成新账户
+      // 核心依赖是「助记词 + 衍生路径」
+      createAccount: (name: string) => {
+        const state = get()
+        if (!state.mnemonic || !state.password) {
+          throw new Error("No Wallet found")
+        }
+        const decrypedMnemonic = AES.decrypt(
+          state.mnemonic,
+          state.password
+        ).toString(enc.Utf8)
+        const seedBuffer = bip39.mnemonicToSeedSync(decrypedMnemonic)
+        const seed = new Uint8Array(seedBuffer)
+        const hdNode = HDNodeWallet.fromSeed(seed)
+        const accountIndex = state.accounts.length
+        const wallet = hdNode.derivePath(`m/44'/60'/0'/0/${accountIndex}`)
+        const account: WalletAccount = {
+          address: wallet.address,
+          privateKey: wallet.privateKey,
+          name: name || `Account ${accountIndex + 1}`,
+          index: accountIndex
+        }
+        const encryptedPrivateKey = AES.encrypt(
+          wallet.privateKey,
+          state.password
+        ).toString()
+        set((state) => ({
+          accounts: [
+            ...state.accounts,
+            { ...account, privateKey: encryptedPrivateKey }
+          ],
+          currentAccount: account
+        }))
+        return account
+      },
+      isValidPassword: (password: string) => {
+        const state = get()
+        const hashedPassword = SHA256(password).toString()
+        return state.password === hashedPassword
+      },
+      switchAccount: (address: string) => {
+        const state = get()
+        const account = state.accounts.find((acc) => acc.address === address)
+        if (account) {
+          set({ currentAccount: account })
+        }
       }
     }),
     {
