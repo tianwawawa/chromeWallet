@@ -3,6 +3,8 @@ import { LogoutOutlined } from "@ant-design/icons"
 import { Avatar, Button, Tabs } from "antd"
 import type { TabsProps } from "antd"
 
+import Overview from "./components/Overview"
+
 const Walletdashboard = () => {
   const { lockWallet } = useWalletStore()
 
@@ -10,7 +12,7 @@ const Walletdashboard = () => {
     {
       key: "overview",
       label: "总览",
-      children: <div>1</div>
+      children: <Overview />
     },
     {
       key: "accounts",

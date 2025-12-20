@@ -1,7 +1,11 @@
-import { type WalletAccount, type WalletState } from "@/types/wallet"
+import {
+  DEFAULT_NETWORKS,
+  type WalletAccount,
+  type WalletState
+} from "@/types/wallet"
 import * as bip39 from "bip39"
 import { AES, enc, SHA256 } from "crypto-js"
-import { HDNodeWallet, Mnemonic, Wallet } from "ethers"
+import { HDNodeWallet, JsonRpcProvider, Wallet } from "ethers"
 import { create } from "zustand"
 import { persist } from "zustand/middleware"
 
@@ -17,6 +21,8 @@ interface WalletStore extends WalletState {
   ) => Promise<WalletAccount>
   unlockWallet: (password: string) => boolean
   lockWallet: () => void
+  getProvider: () => JsonRpcProvider | null
+  updateTokenBalance: (address: string, balance: string) => void
 }
 const initialState: WalletState = {
   isLocked: true,
@@ -24,7 +30,10 @@ const initialState: WalletState = {
   accounts: [],
   currentAccount: null,
   mnemonic: null,
-  password: null
+  password: null,
+  currentNetwork: DEFAULT_NETWORKS[0],
+  networks: DEFAULT_NETWORKS,
+  tokens: []
 }
 
 export const useWalletStore = create<WalletStore>()(
@@ -164,6 +173,21 @@ export const useWalletStore = create<WalletStore>()(
       },
       lockWallet: () => {
         set({ isLocked: true })
+      },
+      getProvider: () => {
+        const state = get()
+        const provider = new JsonRpcProvider(state.currentNetwork.rpcUrl)
+        return provider
+      },
+      updateTokenBalance: (address: string, balance: string) => {
+        set((state) => ({
+          tokens: state.tokens.map((params) => {
+            if (params.address === address) {
+              return { ...params, balance }
+            }
+            return params
+          })
+        }))
       }
     }),
     {
@@ -184,9 +208,9 @@ export const useWalletStore = create<WalletStore>()(
         accounts: state.accounts,
         mnemonic: state.mnemonic,
         password: state.password,
-        // networks: state.networks,
-        // tokens: state.tokens,
-        // currentNetwork: state.currentNetwork,
+        networks: state.networks,
+        tokens: state.tokens,
+        currentNetwork: state.currentNetwork,
         currentAccount: state.currentAccount,
         isConnected: state.isConnected,
         isLocked: state.isLocked
