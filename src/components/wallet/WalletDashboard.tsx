@@ -2,19 +2,24 @@ import { useWalletStore } from "@/store/WalletStore"
 import { LogoutOutlined } from "@ant-design/icons"
 import { Avatar, Button, Tabs } from "antd"
 import type { TabsProps } from "antd"
+import { useState } from "react"
 
 import Accounts from "./components/Accounts"
+import Addcurrencies from "./components/Addcurrencies"
 import NetworksManager from "./components/NetworksManager"
 import Overview from "./components/Overview"
 
 const Walletdashboard = () => {
   const { lockWallet, currentAccount } = useWalletStore()
-
+  const [activeKey, setActiveKey] = useState("create")
+  const onChange = (key: string) => {
+    setActiveKey(key)
+  }
   const tabItems: TabsProps["items"] = [
     {
       key: "overview",
       label: "总览",
-      children: <Overview />
+      children: <Overview onChange={onChange} />
     },
     {
       key: "accounts",
@@ -29,7 +34,7 @@ const Walletdashboard = () => {
     {
       key: "tokens",
       label: "代币",
-      children: <div>1</div>
+      children: <Addcurrencies />
     },
     {
       key: "send",
@@ -37,9 +42,7 @@ const Walletdashboard = () => {
       children: <div>1</div>
     }
   ]
-  const onChange = (key: string) => {
-    console.log(key)
-  }
+
   return (
     <div className="p-2">
       {/* 头部 */}
@@ -59,10 +62,11 @@ const Walletdashboard = () => {
           icon={<LogoutOutlined width={100} />}
         />
       </div>
-      <div className="mt-4">
+      <div className="mt-4 min-h-screen">
         <Tabs
           tabBarGutter={40}
           centered
+          activeKey={activeKey}
           size="middle"
           defaultActiveKey="create"
           items={tabItems}

@@ -8,7 +8,7 @@ import {
 import { Button, Card, Typography } from "antd"
 import { useState } from "react"
 
-const Overview = () => {
+const Overview = ({ onChange }) => {
   const [balanceVisible, setBalanceVisible] = useState(false)
   const { currentAccount, currentNetwork, lockWallet, tokens } =
     useWalletStore()
@@ -54,10 +54,19 @@ const Overview = () => {
       <div className="flex flex-row justify-between mt-1">
         <Button
           className="w-[45%]"
+          onClick={() => {
+            onChange("send")
+          }}
           icon={<SendOutlined className="-rotate-45 pb-1" />}>
           转账
         </Button>
-        <Button className="w-[45%]">+&nbsp;&nbsp;&nbsp;添加代币</Button>
+        <Button
+          onClick={() => {
+            onChange("tokens")
+          }}
+          className="w-[45%]">
+          +&nbsp;&nbsp;&nbsp;添加代币
+        </Button>
       </div>
     </>
   )
