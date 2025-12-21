@@ -4,6 +4,7 @@ import { Avatar, Button, Tabs } from "antd"
 import type { TabsProps } from "antd"
 
 import Accounts from "./components/Accounts"
+import NetworksManager from "./components/NetworksManager"
 import Overview from "./components/Overview"
 
 const Walletdashboard = () => {
@@ -23,7 +24,7 @@ const Walletdashboard = () => {
     {
       key: "networks",
       label: "网络",
-      children: <div>1</div>
+      children: <NetworksManager />
     },
     {
       key: "tokens",

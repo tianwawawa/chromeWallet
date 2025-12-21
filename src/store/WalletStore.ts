@@ -1,5 +1,6 @@
 import {
   DEFAULT_NETWORKS,
+  type Network,
   type WalletAccount,
   type WalletState
 } from "@/types/wallet"
@@ -27,6 +28,8 @@ interface WalletStore extends WalletState {
   createAccount: (name: string) => WalletAccount
   isValidPassword: (password: string) => boolean
   switchAccount: (address: string) => void
+  addNetwork: (network: Network) => void
+  switchNetwork: (id: string) => void
 }
 const initialState: WalletState = {
   isLocked: true,
@@ -252,6 +255,18 @@ export const useWalletStore = create<WalletStore>()(
         const account = state.accounts.find((acc) => acc.address === address)
         if (account) {
           set({ currentAccount: account })
+        }
+      },
+      addNetwork: (network: Network) => {
+        set((state) => ({
+          networks: [...state.networks, network]
+        }))
+      },
+      switchNetwork: (id: string) => {
+        const state = get()
+        const network = state.networks.find((net) => net.id === id)
+        if (network) {
+          set({ currentNetwork: network })
         }
       }
     }),
