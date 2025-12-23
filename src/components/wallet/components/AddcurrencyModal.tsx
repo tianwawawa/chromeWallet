@@ -6,6 +6,8 @@ const AddCurrencyModal = ({ visible, handlecoinVisible, handleAddCoin }) => {
   const [form] = Form.useForm()
   const { checkInfo } = useCoinInfo()
   const [messageApi, contextHolder] = message.useMessage()
+  const chooseType = Form.useWatch("type", form)
+  console.log("chooseType", chooseType)
   const handleOk = () => {
     form.validateFields().then((values) => {
       handleAddCoin(values)
@@ -93,7 +95,7 @@ const AddCurrencyModal = ({ visible, handlecoinVisible, handleAddCoin }) => {
             <Input placeholder="Tether USD" />
           </Form.Item>
 
-          {form.getFieldValue("type") === "ERC20" && (
+          {chooseType === "ERC20" && (
             <Form.Item<Token>
               rules={[{ required: true, message: "请输入小数位数" }]}
               label="小数位数"
@@ -102,7 +104,7 @@ const AddCurrencyModal = ({ visible, handlecoinVisible, handleAddCoin }) => {
             </Form.Item>
           )}
 
-          {form.getFieldValue("type") === "ERC721" && (
+          {chooseType === "ERC721" && (
             <Form.Item<Token> label="Token ID (可选)" name="tokenId">
               <Input placeholder="1" />
             </Form.Item>

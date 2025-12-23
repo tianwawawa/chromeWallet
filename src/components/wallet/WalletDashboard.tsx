@@ -8,10 +8,11 @@ import Accounts from "./components/Accounts"
 import Addcurrencies from "./components/Addcurrencies"
 import NetworksManager from "./components/NetworksManager"
 import Overview from "./components/Overview"
+import SendTransaction from "./components/SendTransaction"
 
 const Walletdashboard = () => {
   const { lockWallet, currentAccount } = useWalletStore()
-  const [activeKey, setActiveKey] = useState("create")
+  const [activeKey, setActiveKey] = useState("overview")
   const onChange = (key: string) => {
     setActiveKey(key)
   }
@@ -39,7 +40,7 @@ const Walletdashboard = () => {
     {
       key: "send",
       label: "转账",
-      children: <div>1</div>
+      children: <SendTransaction />
     }
   ]
 
@@ -68,7 +69,7 @@ const Walletdashboard = () => {
           centered
           activeKey={activeKey}
           size="middle"
-          defaultActiveKey="create"
+          defaultActiveKey="overview"
           items={tabItems}
           onChange={onChange}
         />

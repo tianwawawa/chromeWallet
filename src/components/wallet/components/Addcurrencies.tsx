@@ -84,7 +84,7 @@ const Addcurrencies = () => {
         ) : (
           tokens.map((t) => {
             return (
-              <Card key={t.tokenId} className="mb-2">
+              <Card key={t.address} className="mb-2">
                 <div>
                   <div className="flex items-center justify-between">
                     <div className="flex items-center space-x-3">

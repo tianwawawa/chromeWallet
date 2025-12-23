@@ -77,6 +77,7 @@ const useWalletBalance = () => {
 
   return {
     ethBalance,
+    fetchEthBalance,
     refreshBalances,
     fetchTokenBalance
   }
