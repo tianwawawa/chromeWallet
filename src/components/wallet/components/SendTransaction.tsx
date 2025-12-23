@@ -39,7 +39,10 @@ const SendTransaction = () => {
 
   useEffect(() => {
     const values = tokens.map((token) => {
-      return { label: token.symbol, value: token.address }
+      return {
+        label: token.symbol + "(" + token.type + ")",
+        value: token.address
+      }
     })
     setOptions([...values, { label: "ETH", value: "ETH" }])
   }, [])
@@ -89,7 +92,7 @@ const SendTransaction = () => {
       const wallet = new Wallet(decryptedPrivateKey, provider)
       let tx
       if (currentToken.type === "ETH") {
-        tx = wallet.sendTransaction({
+        tx = await wallet.sendTransaction({
           to: to,
           value: parseEther(amount),
           gasLimit: gasLimit,
@@ -169,7 +172,9 @@ const SendTransaction = () => {
       <h2>发送交易</h2>
       {txHash ? (
         <>
-          <Button onClick={creatNew}>新建交易</Button>
+          <Button onClick={creatNew} className="float-right mt-[-45px]">
+            新建交易
+          </Button>
           <Result
             icon={<CheckCircleOutlined />}
             className="border-gray-200 rounded-md border-solid border-1"

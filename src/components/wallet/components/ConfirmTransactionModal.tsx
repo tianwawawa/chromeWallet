@@ -9,10 +9,10 @@ const ConfirmTransactionModal = ({
   visible,
   values: { from, to, amount, gasPrice, gasLimit, currentNetwork, symbol },
   handleConfirmVisible,
-  handleConfirm
+  handleConfirm,
+  loading
 }) => {
   const [form] = Form.useForm()
-  const [confirmLoading, setConfirmLoading] = useState(false)
 
   const handleOk = () => {
     form.validateFields().then(async (values) => {
@@ -43,7 +43,7 @@ const ConfirmTransactionModal = ({
         closable={{ "aria-label": "Custom Close Button" }}
         open={visible}
         onOk={handleOk}
-        confirmLoading={confirmLoading}
+        confirmLoading={loading}
         okText="确认"
         cancelText="取消"
         onCancel={handleCancel}>
