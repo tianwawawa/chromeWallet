@@ -33,6 +33,9 @@ interface WalletStore extends WalletState {
   switchNetwork: (id: string) => void
   addToken: (token: Token) => void
   removeToken: (address: string) => void
+  connect: () => Promise<WalletAccount>
+  signMessage: (message: string) => Promise<string>
+  disconnect: () => void
 }
 const initialState: WalletState = {
   isLocked: true,
@@ -281,6 +284,47 @@ export const useWalletStore = create<WalletStore>()(
         set((state) => ({
           tokens: state.tokens.filter((token) => token.address !== address)
         }))
+      },
+      connect: async (): Promise<WalletAccount> => {
+        /**
+         *  如果只从 get() 获取，这里获取的是 background 的内存状态
+            而不是 popup 中用户解锁后的状态！
+         */
+        const state = await new Promise<WalletState | null>((resolve) => {
+          chrome.storage.local.get("wallet-store", (result) => {
+            console.log("钱包信息:", result["wallet-store"])
+            resolve(result["wallet-store"]?.state || null)
+          })
+        })
+        if (!state || !state.currentAccount) {
+          throw new Error("请先在插件中导入账户")
+        }
+        console.log(state)
+        console.log(state.currentAccount)
+
+        const account = state.currentAccount as WalletAccount
+        set({
+          currentAccount: account,
+          isConnected: true
+        })
+
+        return account
+      },
+      signMessage: async (message) => {
+        const { state } = JSON.parse(localStorage.getItem("wallet-store"))
+        console.log("钱包信息:", state)
+        const account = state.currentAccount
+        if (!account) {
+          throw new Error("未连接钱包")
+        }
+        const bytes = AES.decrypt(account.privateKey, state.password)
+        const privateKey = bytes.toString(enc.Utf8)
+
+        const wallet = new Wallet(privateKey)
+        return wallet.signMessage(message)
+      },
+      disconnect: () => {
+        set({ currentAccount: null, isConnected: false })
       }
     }),
     {

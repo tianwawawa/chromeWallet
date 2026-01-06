@@ -39,7 +39,7 @@ export const DEFAULT_NETWORKS: Network[] = [
   {
     id: "sepolia",
     name: "Ethereum Sepolia Testnet",
-    rpcUrl: "https://eth-sepolia.g.alchemy.com/v2/Hqd_61uGu4Xbq16eZ2j5N",
+    rpcUrl: "https://sepolia.infura.io/v3/647e72a5bfbc415fba6b6e69e0b6670f",
     chainId: 11155111,
     symbol: "ETH",
     blockExplorerUrl: "https://sepolia.etherscan.io"
